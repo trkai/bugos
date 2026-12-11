@@ -224,57 +224,6 @@
       padding: 1px 6px; color: var(--text-2);
     }
 
-    /* ---------- Spotlight ---------- */
-    .spotlight {
-      position: relative; margin-top: 24px; border-radius: 22px; overflow: hidden;
-      border: 1px solid var(--accent-border); background: var(--surface); box-shadow: var(--shadow);
-      display: grid; grid-template-columns: 1fr;
-    }
-    .spotlight::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(38rem 22rem at 100% 0%, var(--glow-1), transparent 70%);
-    }
-    @media (min-width: 820px) { .spotlight { grid-template-columns: 1.15fr 0.85fr; } }
-    .spot-main { position: relative; padding: 22px; }
-    .spot-side { position: relative; padding: 18px; background: var(--surface-2); }
-    @media (min-width: 820px) { .spot-side { border-left: 1px solid var(--border); } }
-    @media (max-width: 819px) { .spot-side { border-top: 1px solid var(--border); } }
-    .spot-eyebrow {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 10px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
-      color: var(--signal);
-    }
-    .spot-title-row {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 6px 14px; margin-top: 10px;
-    }
-    .spot-title {
-      margin: 0; font-size: clamp(27px, 4.2vw, 38px); font-weight: 900;
-      letter-spacing: -0.045em; line-height: 1.1; overflow-wrap: anywhere;
-    }
-    .spot-title-row .badge-copy { flex: none; }
-    .spot-ver {
-      margin: 15px 0 0; font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 14px; font-weight: 700; color: var(--accent); overflow-wrap: anywhere; line-height: 1.45;
-    }
-    .spot-actions { display: flex; gap: 8px; margin-top: 18px; }
-    .term-head {
-      display: flex; align-items: center; gap: 6px; margin-bottom: 12px;
-      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 600; color: var(--muted);
-    }
-    .term-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
-    .term-dot.live { background: var(--signal); }
-    .term-row {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-      padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 12px;
-    }
-    .term-row span {
-      flex: none; font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
-    }
-    .term-row b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-
     /* ---------- Sticky toolbar ---------- */
     .toolbar {
       position: sticky; top: 0; z-index: 30; margin: 22px -20px 0;
@@ -631,7 +580,6 @@
       .hero { padding-top: 28px; }
       .steps { grid-template-columns: 1fr; gap: 8px; margin-top: 20px; }
       .step { padding: 10px 11px; }
-      .spot-main, .spot-side { padding: 16px; }
       .section-head { align-items: flex-start; flex-direction: column; }
       .section-actions { width: 100%; justify-content: space-between; }
       .card { padding: 15px; }
@@ -683,8 +631,6 @@
         <button id="demoClose" type="button" aria-label="Đóng thông báo" data-page-node-id="azMGjSZU34KxnoN5Cpv4jO">×</button>
       </div>
     </header>
-
-    <section id="spotlight" class="spotlight hidden" aria-label="Bản dựng nổi bật" data-page-node-id="zT4zZD6DyVlrMYFNZ8tR9u"></section>
 
     <div id="toolbar" class="toolbar" data-page-node-id="mY6SRNZA62GXVxkMJXs8zM">
       <label class="search" data-page-node-id="NBbtrVB5rvwiVQx9KAH4eI">
@@ -788,7 +734,7 @@
     var suggestions = $("suggestions"), resetSearchBtn = $("resetSearchBtn");
     var maintenanceState = $("maintenanceState"), retryBtn = $("retryBtn");
     var resultCount = $("resultCount"), sortSelect = $("sortSelect"), toastEl = $("toast");
-    var toTop = $("toTop"), progress = $("progress"), spotlight = $("spotlight");
+    var toTop = $("toTop"), progress = $("progress");
     var demoNote = $("demoNote"), demoClose = $("demoClose");
     var brandFilters = $("brandFilters");
     var paletteOverlay = $("paletteOverlay"), paletteInput = $("paletteInput"), paletteList = $("paletteList");
@@ -981,38 +927,6 @@
         '</div><div class="latest-actions">' + latestAction + copyLink + "</div></div>" + olderHtml + "</article>";
     }
 
-    function buildSpotlight() {
-      if (!groups.length) { spotlight.classList.add("hidden"); return; }
-      var pick = groups[0], best = bestDate(groups[0]);
-      for (var i = 1; i < groups.length; i++) {
-        var d = bestDate(groups[i]);
-        if (d > best) { best = d; pick = groups[i]; }
-      }
-      var v = pick.versions[0];
-      var action = isHttp(v.link)
-        ? '<a class="btn-download" href="' + esc(v.link) + '" target="_blank" rel="noopener noreferrer">' + ICON_DL + "<span>Tải bản này</span></a>" +
-          '<button class="icon-copy-link" type="button" data-copy-link="' + esc(v.link) + '" title="Sao chép link" aria-label="Sao chép link">' + ICON_LINK + "</button>"
-        : '<span class="btn-disabled" aria-disabled="true">' + ICON_DL + "<span>Chưa có link tải</span></span>";
-      spotlight.innerHTML =
-        '<div class="spot-main">' +
-          '<span class="spot-eyebrow"><span class="live-dot"></span> Build mới nhất trong kho</span>' +
-          '<div class="spot-title-row"><h2 class="spot-title">' + esc(pick.device) + "</h2>" +
-          (pick.codename ? '<button class="badge-copy" type="button" data-copy="' + esc(pick.codename) + '" title="Sao chép codename" aria-label="Sao chép codename ' + esc(pick.codename) + '"><span>' + esc(pick.codename) + "</span>" + ICON_COPY + "</button>" : "") + "</div>" +
-          '<p class="spot-ver">' + esc(v.version || "Chưa rõ phiên bản") + "</p>" +
-          renderMeta(v, "ver-meta") +
-          '<div class="spot-actions">' + action + "</div>" +
-        "</div>" +
-        '<div class="spot-side">' +
-          '<div class="term-head"><span class="term-dot"></span><span class="term-dot"></span><span class="term-dot live"></span></div>' +
-          '<div class="term-row"><span>Thiết bị</span><b>' + esc(pick.device) + "</b></div>" +
-          '<div class="term-row"><span>Codename</span><b>' + esc(pick.codename || "—") + "</b></div>" +
-          '<div class="term-row"><span>Version</span><b>' + esc(v.version || "—") + "</b></div>" +
-          '<div class="term-row"><span>Dung lượng</span><b>' + esc(v.size || "—") + "</b></div>" +
-          (v.note ? '<div class="term-row"><span>Kênh</span><b>' + esc(v.note) + "</b></div>" : "") +
-        "</div>";
-      spotlight.classList.remove("hidden");
-    }
-
     function renderBrandChips() {
       var counts = {};
       for (var i = 0; i < groups.length; i++) {
@@ -1041,7 +955,6 @@
       statsBar.classList.toggle("hidden", isMaint);
       toolbar.classList.toggle("hidden", isMaint);
       sectionHead.classList.toggle("hidden", isMaint);
-      spotlight.classList.toggle("hidden", isMaint || isLoading);
       skeletonGrid.classList.toggle("hidden", !isLoading);
       maintenanceState.classList.toggle("hidden", !isMaint);
       grid.setAttribute("aria-busy", isLoading ? "true" : "false");
@@ -1100,7 +1013,7 @@
       statDevices.textContent = groups.length;
       statRoms.textContent = total;
       demoNote.classList.toggle("hidden", !isDemo);
-      renderBrandChips(); buildSuggestions(); buildSpotlight();
+      renderBrandChips(); buildSuggestions();
       setMode("ready"); render();
       if (isDemo) showToast("Đang hiển thị dữ liệu minh họa");
     }
@@ -1238,7 +1151,6 @@
         manualOpen[accBtn.getAttribute("data-acc")] = next;
       }
     });
-    spotlight.addEventListener("click", handleCopyClick);
 
     suggestions.addEventListener("click", function (e) {
       var s = e.target.closest("[data-suggest]");
